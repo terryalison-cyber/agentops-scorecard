@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentOps Scorecard — T-Mobile for Business</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-base: #020617;
+    --bg-card: #0F172A;
+    --bg-cell: #1E293B;
+    --bg-hover: #263347;
+    --border: #1E293B;
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --text-faint: #475569;
+    --green-bg: #0D3B2E;
+    --green: #34D399;
+    --yellow-bg: #3B3400;
+    --yellow: #FBBF24;
+    --red-bg: #3B0D0D;
+    --red: #F87171;
+    --blue-bg: #0D2847;
+    --blue: #60A5FA;
+    --purple: #A78BFA;
+    --mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+    --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  body {
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 28px 24px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .header-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #F1F5F9 0%, #94A3B8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-bottom: 22px;
+  }
+
+  /* Tab switcher */
+  .tabs {
+    display: flex;
+    gap: 3px;
+    background: var(--bg-cell);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .tab-btn {
+    padding: 7px 18px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--sans);
+    background: transparent;
+    color: var(--text-muted);
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active {
+    background: #334155;
+    color: var(--text-primary);
+  }
+  .tab-btn:hover:not(.active) {
+    color: var(--text-secondary);
+  }
+
+  /* Cards */
+  .card {
+    background: var(--bg-card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 22px;
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+  .solution-name {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .meta-line {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Status badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+  .dot-blue { background: var(--blue); box-shadow: 0 0 8px #60A5FA44; }
+  .dot-green { background: var(--green); box-shadow: 0 0 8px #34D39944; }
+  .dot-yellow { background: var(--yellow); box-shadow: 0 0 8px #FBBF2444; }
+  .dot-red { background: var(--red); box-shadow: 0 0 8px #F8717144; }
+  .dot-lg { width: 10px; height: 10px; }
+
+  /* Action box */
+  .action-box {
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: var(--bg-cell);
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-align: center;
+    line-height: 1.6;
+  }
+  .action-box .label { font-weight: 600; color: var(--text-primary); font-size: 12px; }
+
+  /* KPI grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 700px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .kpi-cell {
+    background: var(--bg-cell);
+    border-radius: 8px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .kpi-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .kpi-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-family: var(--mono);
+    margin-bottom: 4px;
+  }
+  .kpi-target {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  /* Category summary grid */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 700px) {
+    .cat-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .cat-card {
+    background: var(--bg-cell);
+    border-radius: 8px;
+    padding: 14px;
+    border-left: 3px solid var(--blue);
+  }
+  .cat-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .cat-icon { color: var(--blue); font-size: 12px; }
+  .cat-name { font-size: 13px; font-weight: 600; }
+  .cat-summary { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+  .cat-status { margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+  .cat-status-text { font-size: 10px; color: var(--blue); }
+
+  /* Section heading */
+  .section-title {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 14px 0;
+  }
+
+  /* Expandable categories */
+  .category-row {
+    background: var(--bg-card);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+  }
+  .category-row.expanded {
+    border-color: #60A5FA44;
+  }
+  .category-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-primary);
+    font-family: var(--sans);
+    text-align: left;
+  }
+  .category-toggle:hover {
+    background: #0F172A88;
+  }
+  .cat-toggle-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cat-toggle-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cat-toggle-summary {
+    font-size: 12px;
+    color: var(--text-muted);
+    max-width: 300px;
+    text-align: right;
+  }
+  .chevron {
+    color: var(--text-muted);
+    font-size: 16px;
+    transition: transform 0.2s ease;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  .category-detail {
+    padding: 0 18px 14px 48px;
+    display: none;
+  }
+  .category-detail.show { display: block; }
+
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .metric-row:last-child { border-bottom: none; }
+  .metric-name { font-size: 13px; color: #CBD5E1; font-weight: 500; }
+  .metric-note { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .metric-values {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 200px;
+    justify-content: flex-end;
+  }
+  .metric-col { text-align: right; min-width: 60px; }
+  .metric-col-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .metric-col-value { font-size: 15px; color: var(--text-primary); font-weight: 600; font-family: var(--mono); }
+  .metric-col-target { font-size: 13px; color: var(--text-secondary); font-family: var(--mono); }
+  .trend-col { text-align: center; min-width: 24px; }
+  .trend { font-weight: 700; font-size: 14px; }
+  .trend-none { color: var(--text-muted); font-size: 11px; }
+
+  /* Expand/collapse buttons */
+  .toggle-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .toggle-btn {
+    background: none;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 4px 12px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: border-color 0.15s;
+  }
+  .toggle-btn:hover { border-color: var(--text-secondary); }
+
+  /* Portfolio table */
+  .portfolio-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .portfolio-table th {
+    text-align: center;
+    padding: 8px 6px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-bottom: 2px solid var(--border);
+  }
+  .portfolio-table th:first-child,
+  .portfolio-table th:last-child { text-align: left; padding-left: 10px; }
+  .portfolio-table td {
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .portfolio-table td:first-child {
+    text-align: left;
+    padding-left: 10px;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .portfolio-table td:last-child {
+    text-align: left;
+    padding-left: 10px;
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+  .stage-pill {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: var(--blue-bg);
+    color: var(--blue);
+  }
+
+  /* Flow diagram */
+  .flow-row {
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .flow-box {
+    flex: 1;
+    padding: 14px;
+    background: var(--bg-cell);
+    border-radius: 8px;
+  }
+  .flow-box-title {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .flow-box-text {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    color: #334155;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  /* Info boxes */
+  .info-box {
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: var(--bg-card);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .info-box strong { color: #CBD5E1; }
+
+  /* Footer */
+  .footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-faint);
+  }
+
+  /* View panels */
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="header-label">T-Mobile for Business · AI Solutions</div>
+      <h1>AgentOps Scorecard</h1>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchView('executive', this)">Executive</button>
+      <button class="tab-btn" onclick="switchView('detail', this)">Detail</button>
+      <button class="tab-btn" onclick="switchView('portfolio', this)">Portfolio</button>
+    </div>
+  </div>
+  <div class="subtitle">MOCKUP — Pre-launch scorecard with target metrics. Values populate at go-live.</div>
+
+  <!-- ==================== EXECUTIVE VIEW ==================== -->
+  <div id="view-executive" class="view-panel active">
+
+    <!-- Executive Summary Card -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="solution-name">
+            AgentForce Case Management
+            <span class="badge badge-blue"><span class="dot dot-blue"></span>Pre-Launch</span>
+          </div>
+          <div class="meta-line">Stage: Planning · Baseline validated: — · Updated: Feb 23, 2026</div>
+        </div>
+        <div class="action-box">
+          <div class="label">Action</div>
+          Define baselines at launch
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-cell">
+          <div class="kpi-label">Deflection Rate</div>
+          <div class="kpi-value">—</div>
+          <div class="kpi-target">Target: 30%</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Resolution Rate</div>
+          <div class="kpi-value">—</div>
+          <div class="kpi-target">Target: &gt;85%</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">CSAT (AI)</div>
+          <div class="kpi-value">—</div>
+          <div class="kpi-target">Target: ≥4.0</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Cost / Resolution</div>
+          <div class="kpi-value">—</div>
+          <div class="kpi-target">Target: &lt;$3</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Escalation Rate</div>
+          <div class="kpi-value">—</div>
+          <div class="kpi-target">Target: &lt;25%</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Incidents</div>
+          <div class="kpi-value">0</div>
+          <div class="kpi-target">Target: 0 crit</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Universal Metrics Summary -->
+    <div class="card">
+      <h3 class="section-title">Universal Metrics Summary</h3>
+      <div class="cat-grid">
+        <div class="cat-card">
+          <div class="cat-card-header"><span class="cat-icon">◆</span><span class="cat-name">Value Delivery</span></div>
+          <div class="cat-summary">Pre-launch — targets defined, awaiting baseline</div>
+          <div class="cat-status"><span class="dot dot-blue" style="width:6px;height:6px"></span><span class="cat-status-text">Pre-Launch</span></div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-card-header"><span class="cat-icon">▲</span><span class="cat-name">Adoption</span></div>
+          <div class="cat-summary">Channel rollout plan in progress</div>
+          <div class="cat-status"><span class="dot dot-blue" style="width:6px;height:6px"></span><span class="cat-status-text">Pre-Launch</span></div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-card-header"><span class="cat-icon">●</span><span class="cat-name">Accuracy</span></div>
+          <div class="cat-summary">Golden test set being developed</div>
+          <div class="cat-status"><span class="dot dot-blue" style="width:6px;height:6px"></span><span class="cat-status-text">Pre-Launch</span></div>
+        </div>
+        <div class="cat-card" style="border-left-color:var(--blue)">
+          <div class="cat-card-header"><span class="cat-icon">■</span><span class="cat-name">Stability</span></div>
+          <div class="cat-summary">Dependent on Salesforce platform SLA</div>
+          <div class="cat-status"><span class="dot dot-blue" style="width:6px;height:6px"></span><span class="cat-status-text">Pre-Launch</span></div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-card-header"><span class="cat-icon">⬡</span><span class="cat-name">Risk & Compliance</span></div>
+          <div class="cat-summary">Guardrail design in progress with IT</div>
+          <div class="cat-status"><span class="dot dot-blue" style="width:6px;height:6px"></span><span class="cat-status-text">Pre-Launch</span></div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-card-header"><span class="cat-icon">$</span><span class="cat-name">Cost</span></div>
+          <div class="cat-summary">Pricing model: ~$2/conversation (Flex Credits)</div>
+          <div class="cat-status"><span class="dot dot-blue" style="width:6px;height:6px"></span><span class="cat-status-text">Pre-Launch</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>What leadership sees:</strong> Solution health at a glance — 6 key numbers across the top, 6 category statuses below. Green/yellow/red indicators replace the blue "Pre-Launch" badges once the solution is live. The "Action" box in the top right tells them what's happening right now without reading the detail.
+    </div>
+  </div>
+
+  <!-- ==================== DETAIL VIEW ==================== -->
+  <div id="view-detail" class="view-panel">
+
+    <!-- Same executive summary at top -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="solution-name">
+            AgentForce Case Management
+            <span class="badge badge-blue"><span class="dot dot-blue"></span>Pre-Launch</span>
+          </div>
+          <div class="meta-line">Stage: Planning · Baseline validated: — · Updated: Feb 23, 2026</div>
+        </div>
+        <div class="action-box">
+          <div class="label">Action</div>
+          Define baselines at launch
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-cell"><div class="kpi-label">Deflection Rate</div><div class="kpi-value">—</div><div class="kpi-target">Target: 30%</div></div>
+        <div class="kpi-cell"><div class="kpi-label">Resolution Rate</div><div class="kpi-value">—</div><div class="kpi-target">Target: &gt;85%</div></div>
+        <div class="kpi-cell"><div class="kpi-label">CSAT (AI)</div><div class="kpi-value">—</div><div class="kpi-target">Target: ≥4.0</div></div>
+        <div class="kpi-cell"><div class="kpi-label">Cost / Resolution</div><div class="kpi-value">—</div><div class="kpi-target">Target: &lt;$3</div></div>
+        <div class="kpi-cell"><div class="kpi-label">Escalation Rate</div><div class="kpi-value">—</div><div class="kpi-target">Target: &lt;25%</div></div>
+        <div class="kpi-cell"><div class="kpi-label">Incidents</div><div class="kpi-value">0</div><div class="kpi-target">Target: 0 crit</div></div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 class="section-title" style="margin:0">Detailed Metrics by Category</h3>
+      <div class="toggle-btns">
+        <button class="toggle-btn" onclick="expandAll()">Expand All</button>
+        <button class="toggle-btn" onclick="collapseAll()">Collapse All</button>
+      </div>
+    </div>
+
+    <!-- Value Delivery -->
+    <div class="category-row" id="cat-value">
+      <button class="category-toggle" onclick="toggleCat('value')">
+        <div class="cat-toggle-left">
+          <span style="color:var(--blue);font-size:14px;width:18px;text-align:center">◆</span>
+          <span style="font-size:14px;font-weight:600">Value Delivery</span>
+          <span class="badge badge-blue"><span class="dot dot-blue"></span>Pre-Launch</span>
+        </div>
+        <div class="cat-toggle-right">
+          <span class="cat-toggle-summary">Pre-launch — targets defined, awaiting baseline</span>
+          <span class="chevron" id="chev-value">▾</span>
+        </div>
+      </button>
+      <div class="category-detail" id="detail-value">
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Case Deflection Rate</div><div class="metric-note">% of cases resolved without human agent</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">30%</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Cost per Resolution (AI)</div><div class="metric-note">vs. ~$18 human average</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&lt;$3.00</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Avg Resolution Time (AI)</div><div class="metric-note">vs. ~12 min human average</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&lt;4 min</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Revenue Protected</div><div class="metric-note">Cases resolved before churn risk</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">TBD</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Customer Effort Score</div><div class="metric-note">1 = easy, 5 = difficult</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">≤2.5</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- Adoption -->
+    <div class="category-row" id="cat-adoption">
+      <button class="category-toggle" onclick="toggleCat('adoption')">
+        <div class="cat-toggle-left">
+          <span style="color:var(--blue);font-size:14px;width:18px;text-align:center">▲</span>
+          <span style="font-size:14px;font-weight:600">Adoption</span>
+          <span class="badge badge-blue"><span class="dot dot-blue"></span>Pre-Launch</span>
+        </div>
+        <div class="cat-toggle-right">
+          <span class="cat-toggle-summary">Channel rollout plan in progress</span>
+          <span class="chevron" id="chev-adoption">▾</span>
+        </div>
+      </button>
+      <div class="category-detail" id="detail-adoption">
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Daily Conversations</div><div class="metric-note">Volume handled by AgentForce</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">TBD</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">% Eligible Cases Routed</div><div class="metric-note">Of cases matching AI-eligible criteria</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">80%</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Immediate Bypass Rate</div><div class="metric-note">Customer requests human immediately</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&lt;15%</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Repeat Usage Rate</div><div class="metric-note">Returning customers who engage AI again</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&gt;60%</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">User Trust Score</div><div class="metric-note">Post-interaction thumbs up/down + survey</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">≥4.0</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- Accuracy -->
+    <div class="category-row" id="cat-accuracy">
+      <button class="category-toggle" onclick="toggleCat('accuracy')">
+        <div class="cat-toggle-left">
+          <span style="color:var(--blue);font-size:14px;width:18px;text-align:center">●</span>
+          <span style="font-size:14px;font-weight:600">Accuracy</span>
+          <span class="badge badge-blue"><span class="dot dot-blue"></span>Pre-Launch</span>
+        </div>
+        <div class="cat-toggle-right">
+          <span class="cat-toggle-summary">Golden test set being developed</span>
+          <span class="chevron" id="chev-accuracy">▾</span>
+        </div>
+      </button>
+      <div class="category-detail" id="detail-accuracy">
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Task Completion Rate</div><div class="metric-note">Cases fully resolved by AI</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&gt;85%</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Hallucination Incidents</div><div class="metric-note">Wrong info provided to customer</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">0 crit</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Escalation Rate</div><div class="metric-note">Handoff to human required</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&lt;25%</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Escalation Quality</div><div class="metric-note">Human received full context at handoff</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&gt;90%</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Knowledge Retrieval Accuracy</div><div class="metric-note">Correct articles surfaced</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&gt;90%</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- Stability -->
+    <div class="category-row" id="cat-stability">
+      <button class="category-toggle" onclick="toggleCat('stability')">
+        <div class="cat-toggle-left">
+          <span style="color:var(--blue);font-size:14px;width:18px;text-align:center">■</span>
+          <span style="font-size:14px;font-weight:600">Stability</span>
+          <span class="badge badge-blue"><span class="dot dot-blue"></span>Pre-Launch</span>
+        </div>
+        <div class="cat-toggle-right">
+          <span class="cat-toggle-summary">Dependent on Salesforce platform SLA</span>
+          <span class="chevron" id="chev-stability">▾</span>
+        </div>
+      </button>
+      <div class="category-detail" id="detail-stability">
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Availability / Uptime</div><div class="metric-note">AgentForce service availability</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">99.5%</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Avg Response Latency</div><div class="metric-note">Time to first AI response</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&lt;3s</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Error Rate</div><div class="metric-note">API failures, timeouts</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&lt;1%</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Conversation Abandonment</div><div class="metric-note">Customer leaves mid-conversation</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&lt;10%</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Upstream Dependency Health</div><div class="metric-note">SF platform, Data Cloud, Knowledge Base</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">Green</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- Risk & Compliance -->
+    <div class="category-row" id="cat-compliance">
+      <button class="category-toggle" onclick="toggleCat('compliance')">
+        <div class="cat-toggle-left">
+          <span style="color:var(--blue);font-size:14px;width:18px;text-align:center">⬡</span>
+          <span style="font-size:14px;font-weight:600">Risk & Compliance</span>
+          <span class="badge badge-blue"><span class="dot dot-blue"></span>Pre-Launch</span>
+        </div>
+        <div class="cat-toggle-right">
+          <span class="cat-toggle-summary">Guardrail design in progress with IT</span>
+          <span class="chevron" id="chev-compliance">▾</span>
+        </div>
+      </button>
+      <div class="category-detail" id="detail-compliance">
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">PII Handling Incidents</div><div class="metric-note">Unauthorized PII exposure</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">0</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Off-Topic Responses</div><div class="metric-note">Responses outside defined scope</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&lt;2%</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Guardrail Triggers</div><div class="metric-note">Safety rail activations (not inherently bad)</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">Monitor</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Policy Conflicts</div><div class="metric-note">Responses conflicting with T-Mobile policy</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">0</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">DNC Compliance</div><div class="metric-note">Do Not Contact list adherence</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">100%</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- Cost -->
+    <div class="category-row" id="cat-cost">
+      <button class="category-toggle" onclick="toggleCat('cost')">
+        <div class="cat-toggle-left">
+          <span style="color:var(--blue);font-size:14px;width:18px;text-align:center">$</span>
+          <span style="font-size:14px;font-weight:600">Cost</span>
+          <span class="badge badge-blue"><span class="dot dot-blue"></span>Pre-Launch</span>
+        </div>
+        <div class="cat-toggle-right">
+          <span class="cat-toggle-summary">Pricing model: ~$2/conversation (Flex Credits)</span>
+          <span class="chevron" id="chev-cost">▾</span>
+        </div>
+      </button>
+      <div class="category-detail" id="detail-cost">
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Cost per Conversation</div><div class="metric-note">Salesforce AgentForce pricing</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&lt;$2.50</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Monthly AI Spend</div><div class="metric-note">Total AgentForce consumption</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">TBD</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Cost-to-Value Ratio</div><div class="metric-note">AI cost ÷ value delivered</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">&lt;0.20</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Token Consumption Trend</div><div class="metric-note">Watch for cost creep over time</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">Stable</div></div></div></div>
+        <div class="metric-row"><div style="flex:1"><div class="metric-name">Budget Variance</div><div class="metric-note">Actual vs. planned spend</div></div><div class="metric-values"><div class="metric-col"><div class="metric-col-label">Current</div><div class="metric-col-value">—</div></div><div class="trend-col"><span class="trend-none">—</span></div><div class="metric-col"><div class="metric-col-label">Target</div><div class="metric-col-target">±10%</div></div></div></div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>What the working team sees:</strong> Every metric in the framework, organized by Universal Metric category. Click any category to expand and see Current value, Trend direction, and Target. In production, this is where you investigate when the executive view shows yellow or red. Each metric includes a note explaining what it measures and why.
+    </div>
+  </div>
+
+  <!-- ==================== PORTFOLIO VIEW ==================== -->
+  <div id="view-portfolio" class="view-panel">
+    <div class="card">
+      <h3 class="section-title">All Solutions — Portfolio View</h3>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:14px">
+        This view shows all AI solutions side-by-side using Universal Metrics. Each row is a solution; each column is a metric category. Health indicators (●) let leadership scan for problems in seconds.
+      </div>
+      <div style="overflow-x:auto">
+        <table class="portfolio-table">
+          <thead>
+            <tr>
+              <th style="text-align:left">Solution</th>
+              <th>Stage</th>
+              <th style="font-size:11px">Value</th>
+              <th style="font-size:11px">Adoption</th>
+              <th style="font-size:11px">Accuracy</th>
+              <th style="font-size:11px">Stability</th>
+              <th style="font-size:11px">Compliance</th>
+              <th style="font-size:11px">Cost</th>
+              <th style="text-align:left">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>AgentForce Case Mgmt</td>
+              <td><span class="stage-pill">Planning</span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td>Define baselines</td>
+            </tr>
+            <tr>
+              <td>Deal Documentation Agent</td>
+              <td><span class="stage-pill">Concept</span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td>Awaiting project activation</td>
+            </tr>
+            <tr>
+              <td>Sales Recommendation Engine</td>
+              <td><span class="stage-pill">Concept</span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td><span class="dot dot-blue dot-lg"></span></td>
+              <td>Dependent on data availability</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:14px;padding:10px 14px;background:var(--bg-cell);border-radius:8px;font-size:11px;color:var(--text-secondary);line-height:1.6">
+        <strong style="color:#CBD5E1">How this works in production:</strong> Each ● becomes green/yellow/red based on the worst-performing metric in that category. Click any dot to drill into the solution scorecard. The "Action" column surfaces the current status or required response. Sort by any column to find problems fast.
+      </div>
+    </div>
+
+    <!-- Flow Diagram -->
+    <div class="card">
+      <h3 class="section-title">How Scorecards Feed the Dashboard</h3>
+      <div class="flow-row">
+        <div class="flow-box">
+          <div class="flow-box-title" style="color:var(--blue)">Solution Scorecard</div>
+          <div class="flow-box-text">Each AI solution has its own scorecard with metrics "spoken in the language of that system." AgentForce tracks deflection rates; a deal documentation agent would track extraction accuracy. These are the detailed, solution-specific measures.</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">
+          <div class="flow-box-title" style="color:var(--purple)">Universal Metrics Rollup</div>
+          <div class="flow-box-text">Solution-specific metrics roll up into 6 Universal Metric categories. "Deflection rate" and "extraction accuracy" both roll up to "Value Delivery." This gives leadership one consistent lens across all solutions.</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">
+          <div class="flow-box-title" style="color:var(--green)">Portfolio Dashboard</div>
+          <div class="flow-box-text">The portfolio view shows all solutions side-by-side. Leadership scans for red/yellow dots and reads the Action column. They click into any solution to see its scorecard. No domain knowledge required to spot problems.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>The architecture of your framework in action:</strong> Solution-specific metrics → Universal Metric categories → Portfolio health view. This is a three-layer system: granular data at the bottom, standardized categories in the middle, executive scan at the top. Each layer serves a different audience and a different question.
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span>AgentOps Scorecard Mockup · T-Mobile for Business</span>
+    <span>Framework: document — watch — respond</span>
+  </div>
+</div>
+
+<script>
+  function switchView(viewId, btn) {
+    document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('view-' + viewId).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  const expanded = new Set();
+
+  function toggleCat(id) {
+    const detail = document.getElementById('detail-' + id);
+    const chev = document.getElementById('chev-' + id);
+    const row = document.getElementById('cat-' + id);
+    if (expanded.has(id)) {
+      expanded.delete(id);
+      detail.classList.remove('show');
+      chev.classList.remove('open');
+      row.classList.remove('expanded');
+    } else {
+      expanded.add(id);
+      detail.classList.add('show');
+      chev.classList.add('open');
+      row.classList.add('expanded');
+    }
+  }
+
+  function expandAll() {
+    ['value','adoption','accuracy','stability','compliance','cost'].forEach(id => {
+      if (!expanded.has(id)) toggleCat(id);
+    });
+  }
+
+  function collapseAll() {
+    ['value','adoption','accuracy','stability','compliance','cost'].forEach(id => {
+      if (expanded.has(id)) toggleCat(id);
+    });
+  }
+</script>
+</body>
+</html>
